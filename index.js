@@ -26,7 +26,7 @@ document.addEventListener('click', function(e){
     else if(e.target.id === 'tweet-btn'){
         handleTweetBtnClick()
     }
-    else if(e.target.id === 'reply-btn'){
+    else if(e.target.classList.contains('reply-btn')){
         handleCommentClick(e.target.dataset.id)
     }
     else if(e.target.dataset.delete){
@@ -52,10 +52,9 @@ function Tweet (){
 tweetButtons handlers 
 */
 
-//comment adding process
+//comment adding process ##
 function handleCommentClick(tweetId){
-    const targetTweetObj = getTargetObj (tweetId)
-
+    const targetTweetObj = getTargetObj(tweetId)
     const replyInput = document.querySelector(`[data-id="${targetTweetObj.uuid}"]`)
 
     if(replyInput.value && handleName.value){
@@ -69,14 +68,14 @@ function handleCommentClick(tweetId){
     render()
 }
 
-//reply section toggle
+//reply section toggle checked
 function handleReplyClick(replyId){
     const targetTweetObj = getTargetObj (replyId)
     targetTweetObj.commentsHidden = !targetTweetObj.commentsHidden
     document.getElementById(`replies-${replyId}`).classList.toggle('hidden')
 }
 
-//like dislike handler
+//like dislike handler checked
 function handleLikeClick(tweetId){ 
     const targetTweetObj = getTargetObj (tweetId)
     targetTweetObj.isLiked ? targetTweetObj.likes-- : targetTweetObj.likes++     
@@ -84,7 +83,7 @@ function handleLikeClick(tweetId){
     render()
 }
  
-//retweet handler
+//retweet handler checked
 function handleRetweetClick(tweetId){
     const targetTweetObj = getTargetObj (tweetId)
     targetTweetObj.isRetweeted ? targetTweetObj.retweets-- : targetTweetObj.retweets++
@@ -92,7 +91,7 @@ function handleRetweetClick(tweetId){
     render() 
 }
 
-//new tweet handler
+//new tweet handler checked but needed alert when no id provided 
 function handleTweetBtnClick(){
     if( tweetInput.value && handleName.value ){
         tweetsData.unshift(new Tweet())
@@ -115,14 +114,16 @@ rendering section
 //tweets obj to template string function
 function getFeedHtml(){
     let feedHtml = ``
-    let repliesHtml = ``
+    
 
     tweetsData.forEach(function(tweet){   
+        let repliesHtml = ``
         const likeIconClass = tweet.isLiked ? 'liked' : ''
         const retweetIconClass = tweet.isRetweeted ? 'retweeted' : ''
         const repliesHideClass = tweet.commentsHidden ? "hidden" : ''
 
         if(tweet.replies.length > 0){
+            
             tweet.replies.forEach((reply) => {
                 repliesHtml += `
                 <div class="tweet-reply">
@@ -144,6 +145,7 @@ function getFeedHtml(){
                 <div>
                     <p class="handle">${tweet.handle}</p>
                     <p class="tweet-text">${tweet.tweetText}</p>
+
                     <div class="tweet-details">
                         <span class="tweet-detail">
                             <i class="fa-regular fa-comment-dots"
@@ -151,22 +153,26 @@ function getFeedHtml(){
                             ></i>
                             ${tweet.replies.length}
                         </span>
+
                         <span class="tweet-detail">
                             <i class="fa-solid fa-heart ${likeIconClass}"
                             data-like="${tweet.uuid}"
                             ></i>
                             ${tweet.likes}
                         </span>
+
                         <span class="tweet-detail">
                             <i class="fa-solid fa-retweet ${retweetIconClass}"
                             data-retweet="${tweet.uuid}"
                             ></i>
                             ${tweet.retweets}
                         </span>
+
                         <span class="tweet-detail">
                             <i class="fa-solid fa-trash" data-delete="${tweet.uuid}"></i>
                         </span>
                     </div>   
+                
                 </div>            
             </div>
             <div class="${repliesHideClass}" id="replies-${tweet.uuid}">
@@ -174,11 +180,11 @@ function getFeedHtml(){
                 <div class="tweet-reply reply">
                     <img src="images/scrimbalogo.png" class="profile-pic">
                     <textarea placeholder="Post your reply."
-                    id="reply-input"
+                    id="reply-input-${tweet.uuid}"
                     data-id="${tweet.uuid}"
                     class="reply-input"></textarea>
                 </div>
-                <button id="reply-btn" 
+                <button id="reply-btn-${tweet.uuid}" 
                 class="reply-btn"
                 data-id="${tweet.uuid}">reply</button> 
             </div>   
