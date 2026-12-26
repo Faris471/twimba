@@ -130,8 +130,8 @@ function getFeedHtml(){
                     <div class="tweet-inner">
                         <img src="${reply.profilePic}" class="profile-pic">
                             <div>
-                                <p class="handle">${reply.handle}</p>
-                                <p class="tweet-text">${reply.tweetText}</p>
+                                <p class="handle">${escapeHtml(reply.handle)}</p>
+                                <p class="tweet-text">${escapeHtml(reply.tweetText)}</p>
                             </div>
                     </div>
                 </div>
@@ -143,8 +143,8 @@ function getFeedHtml(){
             <div class="tweet-inner">
                 <img src="${tweet.profilePic}" class="profile-pic">
                 <div>
-                    <p class="handle">${tweet.handle}</p>
-                    <p class="tweet-text">${tweet.tweetText}</p>
+                    <p class="handle">${escapeHtml(tweet.handle)}</p>
+                    <p class="tweet-text">${escapeHtml(tweet.tweetText)}</p>
 
                     <div class="tweet-details">
                         <span class="tweet-detail">
@@ -203,6 +203,16 @@ function render(){
 //getter function
 function getTargetObj (tweetId){
     return tweetsData.find(tweet => tweet.uuid === tweetId)
+}
+
+//makes user text safe to put inside innerHTML (& must be replaced first)
+function escapeHtml(text){
+    return text
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#39;')
 }
 
 render()
